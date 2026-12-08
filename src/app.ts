@@ -12,7 +12,7 @@ export function createApp() {
 
   app.disable("x-powered-by");
 
-  if (isProd) app.set("trust proxy", 1);
+  if (isProd) app.set("trust proxy", env.TRUST_PROXY);
 
   app.use(helmet());
 

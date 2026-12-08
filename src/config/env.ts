@@ -7,6 +7,8 @@ const EnvSchema = z.object({
 
   CORS_ORIGIN: z.string().url().default("http://localhost:5173"),
 
+  TRUST_PROXY: z.coerce.number().int().min(0).default(1),
+
   MONGODB_URI: z.string().min(1, "MONGODB_URI не заданий"),
 
   JWT_ACCESS_SECRET: z.string().min(32, "JWT_ACCESS_SECRET має бути не коротшим за 32 символи"),
