@@ -9,6 +9,16 @@ const EnvSchema = z.object({
 
   TRUST_PROXY: z.coerce.number().int().min(0).default(1),
 
+  PROTECTED_LOGINS: z
+    .string()
+    .default("")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((login) => login.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+
   MONGODB_URI: z.string().min(1, "MONGODB_URI не заданий"),
 
   JWT_ACCESS_SECRET: z.string().min(32, "JWT_ACCESS_SECRET має бути не коротшим за 32 символи"),

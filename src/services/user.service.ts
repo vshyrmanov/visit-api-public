@@ -8,6 +8,7 @@ import {
 import type { CreateUserInput, UpdateUserInput } from "../validators/user.schemas.js";
 import { hashPassword } from "./auth.service.js";
 import { HttpError } from "../utils/HttpError.js";
+import { env } from "../config/env.js";
 
 const MANAGED = { isActive: true, role: { $ne: "superadmin" } } as const;
 
@@ -19,6 +20,12 @@ function loginTaken(): HttpError {
   return new HttpError(409, "LOGIN_TAKEN", "Цей логін уже зайнятий", [
     { field: "login", message: "Цей логін уже зайнятий" },
   ]);
+}
+
+function assertNotProtected(user: UserDocument): void {
+  if (env.PROTECTED_LOGINS.includes(user.login)) {
+    throw new HttpError(403, "USER_PROTECTED", "Демо-акаунт не можна змінювати або деактивувати");
+  }
 }
 
 function isDuplicateKey(err: unknown): boolean {
@@ -63,6 +70,7 @@ export async function create(input: CreateUserInput): Promise<ManagedUser> {
 
 export async function update(id: string, input: UpdateUserInput): Promise<ManagedUser> {
   const user = await findManaged(id);
+  assertNotProtected(user);
 
   let revokeSessions = false;
 
@@ -97,6 +105,7 @@ export async function update(id: string, input: UpdateUserInput): Promise<Manage
 
 export async function deactivate(id: string, actorId: string): Promise<void> {
   const user = await findManaged(id);
+  assertNotProtected(user);
 
   user.isActive = false;
   user.deactivatedAt = new Date();
